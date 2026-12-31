@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027 Hub" />
+  <title>2027 Hub — Vibrant Personal & Career Dashboard</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            coral: { 400: '#ff8787', 500: '#ff6b6b', 600: '#fa5252' },
+            sunset: { 400: '#fb923c', 500: '#f97316' },
+            lavender: { 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed' },
+            skywater: { 400: '#38bdf8', 500: '#0ea5e9' },
+            mint: { 400: '#34d399', 500: '#10b981' },
+            amberjoy: { 400: '#fbbf24', 500: '#f59e0b' },
+            berry: { 400: '#f472b6', 500: '#ec4899' },
+            indigojoy: { 500: '#6366f1', 600: '#4f46e5' },
+            crimson: { 500: '#ef4444', 600: '#dc2626' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    /* Deep Obsidian Neon Dark Theme */
+    .pastel-bg {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.08) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.07) 0px, transparent 45%);
+      background-attachment: fixed;
+    }
+    .dark .pastel-bg {
+      background-color: #09090b;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(139, 92, 246, 0.16) 0px, transparent 42%),
+        radial-gradient(at 90% 15%, rgba(6, 182, 212, 0.14) 0px, transparent 42%),
+        radial-gradient(at 80% 90%, rgba(236, 72, 153, 0.12) 0px, transparent 45%),
+        radial-gradient(at 15% 85%, rgba(16, 185, 129, 0.10) 0px, transparent 42%);
+      background-attachment: fixed;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.4); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.35); }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.35); }
+
+    /* Smooth tab & card transitions */
+    .fade-in { animation: fadeIn 0.24s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+    /* Doodle Memory Garden Bloom Effect */
+    .garden-bloom {
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease;
+    }
+    .garden-bloom:hover {
+      transform: translateY(-6px) scale(1.06) rotate(-1deg);
+      box-shadow: 0 14px 28px -8px rgba(236, 72, 153, 0.30);
+    }
+    .garden-stem {
+      background: linear-gradient(to top, #10b981, #34d399, #86efac);
+    }
+    .bloom-pop {
+      animation: bloomPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes bloomPop {
+      0% { transform: scale(0.86); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="pastel-bg text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-r border-slate-200/70 dark:border-slate-700/70 z-30">
+      <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-coral-500 via-lavender-500 to-indigojoy-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-indigo-400 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">2027 Hub</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Vibrant Personal OS</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1.5" id="desktopNav"></nav>
+
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <button onclick="openSettingsModal()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Backup &amp; Settings
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-700/70 px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <!-- Left: Brand (mobile) + Month Switcher -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-coral-500 via-lavender-500 to-indigojoy-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <div class="relative flex items-center gap-2">
+              <select id="monthSwitcher" onchange="switchMonth(this.value)" class="appearance-none bg-white dark:bg-slate-800 border border-indigo-200 dark:border-slate-600 text-slate-800 dark:text-slate-100 font-bold text-sm rounded-xl pl-3.5 pr-9 py-2 focus:outline-none focus:ring-2 focus:ring-lavender-400 shadow-sm cursor-pointer"></select>
+              <svg class="w-4 h-4 text-indigo-500 pointer-events-none absolute right-[112px] sm:right-[118px]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <button onclick="openAddMonthModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Add Month</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Quick Export + Theme Toggle + Settings -->
+          <div class="flex items-center gap-2">
+            <button onclick="exportJSON()" title="Quick JSON Backup" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition">
+              ⬇ Backup
+            </button>
+            <button onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode" class="p-2 rounded-xl bg-amber-50 dark:bg-slate-800 border border-amber-200 dark:border-slate-600 text-amber-500 dark:text-amber-300 hover:scale-105 transition">
+              <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+            <button onclick="openSettingsModal()" title="Settings & JSON Backup" class="lg:hidden p-2 rounded-xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-600 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content -->
+      <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 pb-24 lg:pb-10"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-700/80 flex justify-around items-center px-1 pt-2 safe-pb"></nav>
+
+  <!-- Generic Modal Backdrop -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal()">
+    <div id="modalContent" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in"></div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // 1. CONSTANTS, CURATED DATA & DEFAULT STATE
+    // =====================================================================
+    const STORAGE_KEY = 'nordic_sage_2027_hub_v1';
+
+    const MONTH_NAMES = [
+      'January','February','March','April','May','June',
+      'July','August','September','October','November','December'
+    ];
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', short: 'Home', activeGrad: 'from-violet-600 to-cyan-500', iconColor: 'text-violet-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+      { id: 'todo', label: 'Daily To-Do', short: 'To-Do', activeGrad: 'from-cyan-500 to-emerald-500', iconColor: 'text-cyan-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' },
+      { id: 'tracker', label: 'Daily Tracker', short: 'Track', activeGrad: 'from-coral-500 to-sunset-400', iconColor: 'text-coral-500', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+      { id: 'money', label: 'Money Tracker', short: 'Money', activeGrad: 'from-emerald-500 to-teal-500', iconColor: 'text-emerald-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+      { id: 'journal', label: '1-Year Journal', short: 'Journal', activeGrad: 'from-fuchsia-500 to-pink-500', iconColor: 'text-fuchsia-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>' },
+      { id: 'dsa', label: 'Career • DSA', short: 'DSA', activeGrad: 'from-indigo-500 to-blue-500', iconColor: 'text-indigo-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>' },
+      { id: 'youtube', label: 'Career • YouTube', short: 'YT', activeGrad: 'from-red-500 to-rose-500', iconColor: 'text-red-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>' },
+      { id: 'calendar', label: 'Calendar & Alerts', short: 'Cal', activeGrad: 'from-amber-400 to-orange-500', iconColor: 'text-amber-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>' },
+      { id: 'vision', label: 'Vision Board', short: 'Vision', activeGrad: 'from-pink-500 to-lavender-500', iconColor: 'text-pink-400', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>' }
+    ];
+
+    const MONEY_CATEGORIES = [
+      { id: 'Food/Canteen', color: '#ff6b6b', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' },
+      { id: 'Travel/Commute', color: '#38bdf8', badge: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' },
+      { id: 'Shopping/Skincare', color: '#f472b6', badge: 'bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300' },
+      { id: 'College/Study', color: '#6366f1', badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300' },
+      { id: 'Entertainment', color: '#a78bfa', badge: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300' },
+      { id: 'Other', color: '#fbbf24', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' }
+    ];
+
+    const JOURNAL_MOODS = [
+      { id: 'happy', emoji: '😊', label: 'Happy', cls: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-200 dark:border-amber-700' },
+      { id: 'calm', emoji: '😌', label: 'Calm', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/50 dark:text-emerald-200 dark:border-emerald-700' },
+      { id: 'productive', emoji: '🔥', label: 'Productive', cls: 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-900/50 dark:text-orange-200 dark:border-orange-700' },
+      { id: 'tired', emoji: '😴', label: 'Tired', cls: 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-900/50 dark:text-indigo-200 dark:border-indigo-700' },
+      { id: 'down', emoji: '😔', label: 'Down', cls: 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600' },
+      { id: 'reflective', emoji: '🤔', label: 'Reflective', cls: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300 dark:bg-fuchsia-900/50 dark:text-fuchsia-200 dark:border-fuchsia-700' }
+    ];
+
+    const DOODLE_COLORS = ['#1e293b', '#ff6b6b', '#fb923c', '#fbbf24', '#10b981', '#0ea5e9', '#6366f1', '#a78bfa', '#ec4899'];
+
+    const DEFAULT_DSA_PROBLEMS = [
+      { id: 1, title: 'Two Sum', difficulty: 'Easy', topic: 'Array / Hash Table', lc: 'https://leetcode.com/problems/two-sum/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Two+Sum+Java', quiz: [
+        { q: 'What is the optimal time complexity of Two Sum using a HashMap?', opts: ['O(n²)', 'O(n)', 'O(n log n)', 'O(1)'], ans: 1, exp: 'Storing seen values in a HashMap lets you check (target - num) in O(1) per element.' }
+      ]},
+      { id: 2, title: 'Valid Parentheses', difficulty: 'Easy', topic: 'Stack', lc: 'https://leetcode.com/problems/valid-parentheses/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Valid+Parentheses+Java', quiz: [
+        { q: 'Which data structure is best suited for matching nested brackets?', opts: ['Queue', 'Stack', 'HashSet', 'Heap'], ans: 1, exp: 'LIFO order ensures the most recently opened bracket is closed first.' }
+      ]},
+      { id: 3, title: 'Merge Two Sorted Lists', difficulty: 'Easy', topic: 'Linked List', lc: 'https://leetcode.com/problems/merge-two-sorted-lists/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Merge+Two+Sorted+Lists+Java', quiz: [
+        { q: 'Why use a dummy node at the start when merging lists?', opts: ['Saves O(n) space', 'Simplifies head edge cases', 'Sorts unsorted lists', 'Avoids pointers'], ans: 1, exp: 'A dummy node lets you always append to tail.next and return dummy.next.' }
+      ]},
+      { id: 4, title: 'Best Time to Buy and Sell Stock', difficulty: 'Easy', topic: 'Array', lc: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/', yt: 'https://www.youtube.com/results?search_query=Striver+Best+Time+to+Buy+and+Sell+Stock+Java', quiz: [
+        { q: 'What two values do you track in a single O(n) pass?', opts: ['minPrice & maxProfit', 'maxPrice & minProfit', 'sum & avg', 'left & right'], ans: 0, exp: 'Track the lowest buying price so far and compute potential profit at each day.' }
+      ]},
+      { id: 5, title: 'Valid Palindrome', difficulty: 'Easy', topic: 'String / Two Pointers', lc: 'https://leetcode.com/problems/valid-palindrome/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Valid+Palindrome+Java', quiz: [
+        { q: 'What is the space complexity of the two-pointer approach?', opts: ['O(n)', 'O(log n)', 'O(1)', 'O(n²)'], ans: 2, exp: 'Comparing characters from both ends in-place requires no extra string.' }
+      ]},
+      { id: 6, title: 'Invert Binary Tree', difficulty: 'Easy', topic: 'Binary Tree', lc: 'https://leetcode.com/problems/invert-binary-tree/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Invert+Binary+Tree+Java', quiz: [
+        { q: 'What does inverting a binary tree do at every node?', opts: ['Deletes leaves', 'Swaps left and right children', 'Sorts values', 'Balances height'], ans: 1, exp: 'Recursively swap node.left and node.right for every node in the tree.' }
+      ]},
+      { id: 7, title: 'Valid Anagram', difficulty: 'Easy', topic: 'String / Hash Table', lc: 'https://leetcode.com/problems/valid-anagram/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Valid+Anagram+Java', quiz: [
+        { q: 'For lowercase English letters, what is the fastest O(n) frequency structure?', opts: ['int[26] array', 'Binary Tree', 'LinkedList', 'PriorityQueue'], ans: 0, exp: 'A fixed int[26] array uses O(1) space and avoids HashMap boxing overhead.' }
+      ]},
+      { id: 8, title: 'Binary Search', difficulty: 'Easy', topic: 'Binary Search', lc: 'https://leetcode.com/problems/binary-search/', yt: 'https://www.youtube.com/results?search_query=Striver+Binary+Search+Java', quiz: [
+        { q: 'Why use mid = left + (right - left) / 2?', opts: ['Faster division', 'Prevents integer overflow in Java', 'Works on unsorted arrays', 'Avoids loops'], ans: 1, exp: '(left + right) can overflow 32-bit int when both are large.' }
+      ]},
+      { id: 9, title: 'Flood Fill', difficulty: 'Easy', topic: 'Graph / DFS', lc: 'https://leetcode.com/problems/flood-fill/', yt: 'https://www.youtube.com/results?search_query=Striver+Flood+Fill+Java', quiz: [
+        { q: 'Which edge case causes infinite recursion if missed?', opts: ['Empty string', 'When newColor equals the starting pixel color', 'Negative target', 'Sorted grid'], ans: 1, exp: 'If image[sr][sc] == newColor, return immediately so you do not re-visit infinitely.' }
+      ]},
+      { id: 10, title: 'Maximum Subarray', difficulty: 'Medium', topic: "Array / Kadane's", lc: 'https://leetcode.com/problems/maximum-subarray/', yt: 'https://www.youtube.com/results?search_query=Striver+Kadanes+Algorithm+Java', quiz: [
+        { q: 'In Kadane’s algorithm, when do you reset currentSum?', opts: ['When currentSum becomes negative', 'Every 2 steps', 'When array ends', 'Never'], ans: 0, exp: 'A negative prefix only hurts any future subarray, so start fresh at 0.' }
+      ]},
+      { id: 11, title: 'Lowest Common Ancestor of a BST', difficulty: 'Medium', topic: 'BST', lc: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/', yt: 'https://www.youtube.com/results?search_query=NeetCode+LCA+BST+Java', quiz: [
+        { q: 'How do you leverage the BST property for LCA?', opts: ['If both p & q < root go left; if both > root go right; else root is LCA', 'Traverse every node', 'Use a HashSet', 'Sort the tree'], ans: 0, exp: 'The split point where p and q diverge is the Lowest Common Ancestor.' }
+      ]},
+      { id: 12, title: 'Balanced Binary Tree', difficulty: 'Easy', topic: 'Binary Tree', lc: 'https://leetcode.com/problems/balanced-binary-tree/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Balanced+Binary+Tree+Java', quiz: [
+        { q: 'How do you check balance in O(n) instead of O(n²)?', opts: ['Compute height bottom-up and return -1 immediately if unbalanced', 'Call height() separately at every node', 'Use BFS only', 'Count leaves'], ans: 0, exp: 'Returning a sentinel (-1) avoids redundant height recalculations.' }
+      ]},
+      { id: 13, title: 'Linked List Cycle', difficulty: 'Easy', topic: 'Linked List', lc: 'https://leetcode.com/problems/linked-list-cycle/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Linked+List+Cycle+Java', quiz: [
+        { q: 'Floyd’s Tortoise and Hare uses:', opts: ['A HashMap', 'Two pointers moving 1 step and 2 steps', 'A Stack', 'Recursion'], ans: 1, exp: 'If there is a cycle, the fast pointer eventually laps and meets the slow pointer.' }
+      ]},
+      { id: 14, title: 'Implement Queue using Stacks', difficulty: 'Easy', topic: 'Stack / Queue', lc: 'https://leetcode.com/problems/implement-queue-using-stacks/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Implement+Queue+using+Stacks+Java', quiz: [
+        { q: 'What is the amortized time complexity of pop() using two stacks?', opts: ['O(1)', 'O(n)', 'O(log n)', 'O(n²)'], ans: 0, exp: 'Each element is moved from input stack to output stack at most once.' }
+      ]},
+      { id: 15, title: 'First Bad Version', difficulty: 'Easy', topic: 'Binary Search', lc: 'https://leetcode.com/problems/first-bad-version/', yt: 'https://www.youtube.com/results?search_query=First+Bad+Version+Binary+Search+Java', quiz: [
+        { q: 'When isBadVersion(mid) is true, what do you set right to?', opts: ['mid - 1', 'mid', 'mid + 1', 'n'], ans: 1, exp: 'mid itself could be the first bad version, so keep it in the search range.' }
+      ]},
+      { id: 16, title: 'Ransom Note', difficulty: 'Easy', topic: 'String / Hash Table', lc: 'https://leetcode.com/problems/ransom-note/', yt: 'https://www.youtube.com/results?search_query=Ransom+Note+LeetCode+Java', quiz: [
+        { q: 'What do you count first?', opts: ['Characters in magazine', 'Characters in ransomNote only', 'Total length difference', 'Vowels'], ans: 0, exp: 'Populate counts from magazine, then decrement for each char in ransomNote.' }
+      ]},
+      { id: 17, title: 'Climbing Stairs', difficulty: 'Easy', topic: 'Dynamic Programming', lc: 'https://leetcode.com/problems/climbing-stairs/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Climbing+Stairs+Java', quiz: [
+        { q: 'Climbing Stairs follows which famous recurrence?', opts: ['Factorial', 'Fibonacci: dp[i] = dp[i-1] + dp[i-2]', 'Powers of 2', 'Binary search'], ans: 1, exp: 'To reach step i you come from either i-1 (1 step) or i-2 (2 steps).' }
+      ]},
+      { id: 18, title: 'Longest Palindrome', difficulty: 'Easy', topic: 'String / Greedy', lc: 'https://leetcode.com/problems/longest-palindrome/', yt: 'https://www.youtube.com/results?search_query=Longest+Palindrome+LeetCode+Java', quiz: [
+        { q: 'How many characters with an odd frequency can be centered in a palindrome?', opts: ['All of them', 'At most 1', 'Zero', 'Exactly 2'], ans: 1, exp: 'Every pair contributes 2, and at most one leftover character can sit in the exact center.' }
+      ]},
+      { id: 19, title: 'Reverse Linked List', difficulty: 'Easy', topic: 'Linked List', lc: 'https://leetcode.com/problems/reverse-linked-list/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Reverse+Linked+List+Java', quiz: [
+        { q: 'Which 3 pointers are used in the iterative reversal?', opts: ['prev, curr, next', 'left, mid, right', 'head, tail, size', 'a, b, c'], ans: 0, exp: 'Save next = curr.next before pointing curr.next = prev, then advance both.' }
+      ]},
+      { id: 20, title: 'Majority Element', difficulty: 'Easy', topic: 'Array', lc: 'https://leetcode.com/problems/majority-element/', yt: 'https://www.youtube.com/results?search_query=Striver+Majority+Element+Moore+Voting+Java', quiz: [
+        { q: 'Boyer-Moore Voting achieves what space complexity?', opts: ['O(n)', 'O(log n)', 'O(1)', 'O(n²)'], ans: 2, exp: 'It tracks just a candidate and a counter, cancelling out different elements.' }
+      ]},
+      { id: 21, title: 'Add Binary', difficulty: 'Easy', topic: 'Binary / String', lc: 'https://leetcode.com/problems/add-binary/', yt: 'https://www.youtube.com/results?search_query=Add+Binary+LeetCode+Java', quiz: [
+        { q: 'In binary addition, when sum = 2, what are digit and carry?', opts: ['digit=0, carry=1', 'digit=1, carry=0', 'digit=1, carry=1', 'digit=2, carry=0'], ans: 0, exp: 'sum % 2 gives the current bit (0), and sum / 2 gives the carry (1).' }
+      ]},
+      { id: 22, title: 'Diameter of Binary Tree', difficulty: 'Easy', topic: 'Binary Tree', lc: 'https://leetcode.com/problems/diameter-of-binary-tree/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Diameter+of+Binary+Tree+Java', quiz: [
+        { q: 'The longest path through a node equals:', opts: ['leftHeight + rightHeight', 'max(leftHeight, rightHeight)', 'leftHeight * rightHeight', 'root.val'], ans: 0, exp: 'Track global max of (leftHeight + rightHeight) during a single DFS height traversal.' }
+      ]},
+      { id: 23, title: 'Middle of the Linked List', difficulty: 'Easy', topic: 'Linked List', lc: 'https://leetcode.com/problems/middle-of-the-linked-list/', yt: 'https://www.youtube.com/results?search_query=Striver+Middle+of+Linked+List+Java', quiz: [
+        { q: 'When fast moves 2x speed and reaches the end, where is slow?', opts: ['At the head', 'At the middle node', 'One before head', 'Null'], ans: 1, exp: 'Because fast covers twice the distance, slow ends up at the exact midpoint.' }
+      ]},
+      { id: 24, title: 'Move Zeroes', difficulty: 'Easy', topic: 'Array / Two Pointers', lc: 'https://leetcode.com/problems/move-zeroes/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Move+Zeroes+Java', quiz: [
+        { q: 'How do you move zeroes to the end in-place keeping order?', opts: ['Sort descending', 'Keep an insertPos pointer and swap non-zero elements forward', 'Create a second array', 'Use a Stack'], ans: 1, exp: 'Every non-zero element gets placed at insertPos in a single O(n) pass.' }
+      ]},
+      { id: 25, title: 'Contains Duplicate', difficulty: 'Easy', topic: 'Array / Hash Table', lc: 'https://leetcode.com/problems/contains-duplicate/', yt: 'https://www.youtube.com/results?search_query=NeetCode+Contains+Duplicate+Java', quiz: [
+        { q: 'Which Java collection solves this in O(n) time?', opts: ['HashSet', 'LinkedList', 'Stack', 'ArrayDeque'], ans: 0, exp: 'If !set.add(num), the number already existed in the array.' }
+      ]}
+    ];
+
+    const DEFAULT_VISION_CARDS = [
+      { id: 'v1', title: '12–15 LPA Product / GCC Role', category: 'Career 2027', caption: 'Consistent Java, DSA & projects for off-campus placement freedom.', gradient: 'from-indigo-500 via-purple-500 to-pink-500', imgUrl: '' },
+      { id: 'v2', title: 'First Clean Full Push-Up & Yoga', category: 'Strength & Health', caption: 'Mon/Wed/Fri Cara Kuykens 10-min + Tue/Thu/Sat Adriene CENTER.', gradient: 'from-coral-500 via-orange-400 to-amber-400', imgUrl: '' },
+      { id: 'v3', title: 'Launch My YouTube Channel', category: 'Creator', caption: 'Ship simple weekly videos: Tue script • Sat film • Sun edit & post.', gradient: 'from-rose-500 via-red-500 to-orange-500', imgUrl: '' },
+      { id: 'v4', title: 'The Alchemist & Psychology of Money', category: 'Mind & Reading', caption: '5 calm pages every night before bed — zero phone wind-down.', gradient: 'from-emerald-400 via-teal-500 to-sky-500', imgUrl: '' }
+    ];
+
+    const TOPIC_COLORS = {
+      'Array': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
+      'Array / Hash Table': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
+      "Array / Kadane's": 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
+      'Array / Two Pointers': 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
+      'Stack': 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+      'Stack / Queue': 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
+      'Linked List': 'bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300',
+      'String / Two Pointers': 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
+      'String / Hash Table': 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/50 dark:text-fuchsia-300',
+      'String / Greedy': 'bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300',
+      'Binary Tree': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
+      'BST': 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300',
+      'Binary Search': 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
+      'Graph / DFS': 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300',
+      'Dynamic Programming': 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300',
+      'Binary / String': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300'
+    };
+
+    const YT_STAGE_STYLES = {
+      'Idea': 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800',
+      'Scripted': 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800',
+      'Filmed': 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/40 dark:text-sky-300 dark:border-sky-800',
+      'Edited': 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/40 dark:text-orange-300 dark:border-orange-800',
+      'Posted': 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800'
+    };
+
+    function getDaysInMonth(year, monthIndex) {
+      return new Date(year, monthIndex + 1, 0).getDate();
+    }
+
+    function createEmptyMonthData(year, monthIndex) {
+      const id = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+      const label = `${MONTH_NAMES[monthIndex]} ${year}`;
+      const daysCount = getDaysInMonth(year, monthIndex);
+      const days = {};
+      for (let d = 1; d <= daysCount; d++) {
+        days[d] = {
+          workout: '',      // '', 'done', 'skip' (guilt-free rest/period)
+          waterGlasses: 0,  // 0..9 (2.25L)
+          water: '',        // '', 'done', 'half', 'missed'
+          noJunk: '',       // '', 'done', 'half', 'missed'
+          meditation: '',   // '', 'done', 'half', 'missed'
+          reading: ''       // '', 'done', 'half', 'missed'
+        };
+      }
+      return {
+        id, year, monthIndex, label,
+        links: {
+          calisthenics: 'https://www.youtube.com/results?search_query=Cara+Kuykens+10+min+calisthenics+from+zero',
+          yoga: 'https://www.youtube.com/results?search_query=Yoga+With+Adriene+CENTER+playlist',
+          meditation: 'https://www.youtube.com/watch?v=k0PSUDvLi8E'
+        },
+        baseline: {
+          startPushups: 'Max incline/wall push-ups: ___',
+          startPlank: 'Forearm plank: ___ sec',
+          weight: '58 kg',
+          goalText: '1–2 full push-ups, 60s plank, 2.0–2.3L daily water',
+          endCheckIn: ''
+        },
+        days
+      };
+    }
+
+    function buildDefaultState() {
+      const jan2027 = createEmptyMonthData(2027, 0);
+      return {
+        theme: 'dark',
+        activeTab: 'dashboard',
+        activeMonthId: '2027-01',
+        browserAlerts: false,
+        months: { '2027-01': jan2027 },
+        monthlyBudgets: { '2027-01': 2000 },
+        moneyTransactions: [
+          { id: 'tx-1', type: 'Expense', amount: 120, category: 'Food/Canteen', date: '2027-01-01', note: 'Eggs & snacks' }
+        ],
+        dailyTodos: [
+          { id: 'td-1', text: 'Solve 1 Grind 169 DSA problem', priority: 'High', done: false, createdAt: '2027-01-01' },
+          { id: 'td-2', text: 'Drink 2L+ water today', priority: 'Medium', done: false, createdAt: '2027-01-01' },
+          { id: 'td-3', text: 'Read 5 pages of The Alchemist before bed', priority: 'Low', done: false, createdAt: '2027-01-01' }
+        ],
+        journalEntries: {},
+        dsaGoal: 'Solve 25 Core Grind 169 Problems + review Error Makes Clever Java OOP & Collections.',
+        dsaProblems: DEFAULT_DSA_PROBLEMS.map(p => ({
+          ...p, solved: false, quizPassed: false, targetDate: '', notes: ''
+        })),
+        youtubeVideos: [
+          {
+            id: 'yt-1',
+            title: 'Video #1: My Simple 2027 College & Coding Routine',
+            hook: 'Show how a 19yo engineering student balances commute, DSA & 10-min workouts without burnout.',
+            bullets: '1. Morning 7-min meditation + water\n2. College mess protein hack (2 eggs)\n3. 10-min Calisthenics / Yoga alternate days\n4. 1 night habit: 5 pages of The Alchemist',
+            stage: 'Idea',
+            deadline: '2027-01-10',
+            link: ''
+          }
+        ],
+        customEvents: [
+          { id: 'ev-1', title: 'January Day 1 Baseline Check (Push-ups & Plank)', date: '2027-01-01', category: 'Fitness', alert: true },
+          { id: 'ev-2', title: 'January Day 31 Retest & Review', date: '2027-01-31', category: 'Fitness', alert: true }
+        ],
+        visionCards: DEFAULT_VISION_CARDS
+      };
+    }
+
+    // =====================================================================
+    // 2. STATE PERSISTENCE (localStorage)
+    // =====================================================================
+    let state;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...buildDefaultState(), ...parsed };
+          if (!state.monthlyBudgets) state.monthlyBudgets = { '2027-01': 2000 };
+          if (!state.moneyTransactions) state.moneyTransactions = [];
+          if (!state.dailyTodos) state.dailyTodos = [];
+          if (!state.journalEntries) state.journalEntries = {};
+          if (!state.months || Object.keys(state.months).length === 0) {
+            state.months = { '2027-01': createEmptyMonthData(2027, 0) };
+            state.activeMonthId = '2027-01';
+          }
+          if (!state.months[state.activeMonthId]) {
+            state.activeMonthId = Object.keys(state.months)[0];
+          }
+        } else {
+          state = buildDefaultState();
+          saveState();
+        }
+      } catch (e) {
+        console.error('Failed to load state', e);
+        state = buildDefaultState();
+      }
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage almost full! Try removing a large image or exporting backup.', 'warn');
+      }
+    }
+
+    function getActiveMonth() {
+      return state.months[state.activeMonthId];
+    }
+
+    // =====================================================================
+    // 3. UI HELPERS, TOASTS, THEME & MODALS
+    // =====================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      if (state.activeTab === 'dashboard') renderDashboardCharts();
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'warn' ? 'bg-amber-500' : type === 'error' ? 'bg-rose-500' : 'bg-gradient-to-r from-indigo-500 to-purple-500';
+      el.className = `${bg} text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-lg pointer-events-auto fade-in flex items-center gap-2`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    function openModal(html, maxWidthClass = 'max-w-lg') {
+      const content = document.getElementById('modalContent');
+      content.className = `w-full ${maxWidthClass} bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in`;
+      content.innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function getWorkoutTypeForDate(year, monthIndex, day) {
+      const dow = new Date(year, monthIndex, day).getDay(); // 0=Sun
+      if (dow === 0) return 'Rest';
+      if (dow === 1 || dow === 3 || dow === 5) return 'Calisthenics';
+      return 'Yoga';
+    }
+
+    function getTodayDateParts() {
+      const now = new Date();
+      return { year: now.getFullYear(), monthIndex: now.getMonth(), day: now.getDate() };
+    }
+
+    function computeMonthStats(monthObj) {
+      const daysCount = getDaysInMonth(monthObj.year, monthObj.monthIndex);
+      let calTotal = 0, calDone = 0;
+      let yogaTotal = 0, yogaDone = 0;
+      let waterSum = 0, junkSum = 0, medSum = 0, readSum = 0;
+      const dailyPct = [];
+      let currentStreak = 0, tempStreak = 0;
+
+      const habitScore = v => (v === 'done' ? 1 : v === 'half' ? 0.5 : 0);
+
+      for (let d = 1; d <= daysCount; d++) {
+        const rec = monthObj.days[d] || {};
+        const wType = getWorkoutTypeForDate(monthObj.year, monthObj.monthIndex, d);
+        let dayPossible = 4;
+        let dayEarned = 0;
+
+        if (wType === 'Calisthenics') {
+          if (rec.workout !== 'skip') { calTotal++; dayPossible++; if (rec.workout === 'done') { calDone++; dayEarned++; } }
+        } else if (wType === 'Yoga') {
+          if (rec.workout !== 'skip') { yogaTotal++; dayPossible++; if (rec.workout === 'done') { yogaDone++; dayEarned++; } }
+        }
+
+        const w = habitScore(rec.water);
+        const j = habitScore(rec.noJunk);
+        const m = habitScore(rec.meditation);
+        const r = habitScore(rec.reading);
+        waterSum += w; junkSum += j; medSum += m; readSum += r;
+        dayEarned += (w + j + m + r);
+
+        const pct = dayPossible > 0 ? Math.round((dayEarned / dayPossible) * 100) : 0;
+        dailyPct.push(pct);
+
+        if (pct >= 50) { tempStreak++; currentStreak = Math.max(currentStreak, tempStreak); }
+        else { tempStreak = 0; }
+      }
+
+      const calPct = calTotal ? Math.round((calDone / calTotal) * 100) : 0;
+      const yogaPct = yogaTotal ? Math.round((yogaDone / yogaTotal) * 100) : 0;
+      const waterPct = Math.round((waterSum / daysCount) * 100);
+      const junkPct = Math.round((junkSum / daysCount) * 100);
+      const medPct = Math.round((medSum / daysCount) * 100);
+      const readPct = Math.round((readSum / daysCount) * 100);
+
+      const overallPct = Math.round((calPct + yogaPct + waterPct + junkPct + medPct + readPct) / 6);
+      const workoutPct = Math.round(((calDone + yogaDone) / Math.max(1, calTotal + yogaTotal)) * 100);
+
+      return {
+        daysCount, calDone, calTotal, yogaDone, yogaTotal,
+        calPct, yogaPct, waterPct, junkPct, medPct, readPct,
+        overallPct, workoutPct, dailyPct, currentStreak
+      };
+    }
+
+    function getAllDeadlines() {
+      const items = [];
+      (state.youtubeVideos || []).forEach(v => {
+        if (v.deadline) items.push({ title: `YT: ${v.title}`, date: v.deadline, category: 'YouTube', stage: v.stage });
+      });
+      (state.dsaProblems || []).forEach(p => {
+        if (p.targetDate && !p.solved) items.push({ title: `DSA: ${p.title}`, date: p.targetDate, category: 'DSA' });
+      });
+      (state.customEvents || []).forEach(e => {
+        if (e.date) items.push({ title: e.title, date: e.date, category: e.category || 'Event', alert: e.alert });
+      });
+      items.sort((a, b) => a.date.localeCompare(b.date));
+      return items;
+    }
+
+    // =====================================================================
+    // 4. NAVIGATION & HEADER
+    // =====================================================================
+    function renderNav() {
+      const dNav = document.getElementById('desktopNav');
+      const mNav = document.getElementById('mobileNav');
+
+      dNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `<button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-bold transition ${active ? `bg-gradient-to-r ${item.activeGrad} text-white shadow-md` : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80'}">
+          <svg class="w-4 h-4 shrink-0 ${active ? 'text-white' : item.iconColor}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">${item.icon}</svg>
+          <span>${item.label}</span>
+        </button>`;
+      }).join('');
+
+      mNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `<button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-xl min-w-[48px] transition ${active ? 'text-indigo-600 dark:text-purple-300 font-bold' : 'text-slate-400 dark:text-slate-500 font-medium'}">
+          <div class="p-1.5 rounded-xl ${active ? `bg-gradient-to-r ${item.activeGrad} text-white shadow-sm` : ''}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 1.9}" viewBox="0 0 24 24">${item.icon}</svg>
+          </div>
+          <span class="text-[10px]">${item.short}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderMonthSwitcher() {
+      const sel = document.getElementById('monthSwitcher');
+      const keys = Object.keys(state.months).sort();
+      sel.innerHTML = keys.map(k => `<option value="${k}" ${k === state.activeMonthId ? 'selected' : ''}>${state.months[k].label}</option>`).join('');
+    }
+
+    function switchMonth(monthId) {
+      state.activeMonthId = monthId;
+      saveState();
+      renderAll();
+      showToast(`Switched to ${state.months[monthId].label}`);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderNav();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAddMonthModal() {
+      const keys = Object.keys(state.months).sort();
+      const last = state.months[keys[keys.length - 1]];
+      let nextYear = last.year;
+      let nextMonth = last.monthIndex + 1;
+      if (nextMonth > 11) { nextMonth = 0; nextYear++; }
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">Add New Month</h3>
+            <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">All previous months stay completely intact and viewable from the top dropdown.</p>
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <div>
+              <label class="block text-xs font-bold mb-1">Month</label>
+              <select id="newMonthSelect" class="w-full rounded-xl border border-indigo-200 dark:border-slate-600 bg-indigo-50/40 dark:bg-slate-800 px-3 py-2 text-sm font-medium">
+                ${MONTH_NAMES.map((m, i) => `<option value="${i}" ${i===nextMonth?'selected':''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Year</label>
+              <input id="newYearInput" type="number" value="${nextYear}" min="2026" max="2035" class="w-full rounded-xl border border-indigo-200 dark:border-slate-600 bg-indigo-50/40 dark:bg-slate-800 px-3 py-2 text-sm font-medium" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+            <button onclick="confirmAddMonth()" class="px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md">Create Month</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmAddMonth() {
+      const mIdx = parseInt(document.getElementById('newMonthSelect').value, 10);
+      const yr = parseInt(document.getElementById('newYearInput').value, 10);
+      const id = `${yr}-${String(mIdx + 1).padStart(2, '0')}`;
+      if (state.months[id]) {
+        showToast(`${MONTH_NAMES[mIdx]} ${yr} already exists!`, 'warn');
+        switchMonth(id);
+        closeModal();
+        return;
+      }
+      state.months[id] = createEmptyMonthData(yr, mIdx);
+      if (!state.monthlyBudgets[id]) state.monthlyBudgets[id] = 2000;
+      state.activeMonthId = id;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Created ${state.months[id].label}!`);
+    }
+
+    // =====================================================================
+    // 5. DASHBOARD & COLORFUL CHARTS VIEW
+    // =====================================================================
+    let chartInstances = {};
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(c => { if (c && c.destroy) c.destroy(); });
+      chartInstances = {};
+    }
+
+    function renderDashboard() {
+      const m = getActiveMonth();
+      const s = computeMonthStats(m);
+      const dsaSolved = state.dsaProblems.filter(p => p.solved).length;
+      const dsaTotal = state.dsaProblems.length;
+      const today = getTodayDateParts();
+      const todayWorkout = getWorkoutTypeForDate(today.year, today.monthIndex, today.day);
+      const todayStr = `${today.year}-${String(today.monthIndex+1).padStart(2,'0')}-${String(today.day).padStart(2,'0')}`;
+      const todayRec = (today.year === m.year && today.monthIndex === m.monthIndex) ? (m.days[today.day] || {}) : (m.days[1] || {});
+      const waterTodayL = ((todayRec.waterGlasses || 0) * 0.25).toFixed(2);
+
+      // Quick Money & Journal snapshot for Dashboard
+      const monthPrefix = m.id; // e.g. '2027-01'
+      const monthBudget = state.monthlyBudgets?.[monthPrefix] ?? 2000;
+      const monthSpent = (state.moneyTransactions || [])
+        .filter(t => t.type === 'Expense' && (t.date || '').startsWith(monthPrefix))
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const journalCount = Object.keys(state.journalEntries || {}).filter(k => {
+        const e = state.journalEntries[k];
+        return k.startsWith(monthPrefix) && (e.text?.trim() || e.doodle || e.mood);
+      }).length;
+
+      const deadlines = getAllDeadlines();
+      const upcoming = deadlines.filter(d => d.date >= todayStr).slice(0, 4);
+
+      return `
+      <div class="space-y-6 fade-in">
+        <!-- Gradient Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white bg-gradient-to-r from-violet-900 via-indigo-900 to-cyan-900 border border-violet-500/30 shadow-xl shadow-violet-950/50">
+          <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-cyan-400/20 blur-3xl"></div>
+          <div class="absolute left-1/3 -bottom-10 w-40 h-40 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-cyan-300">✦ ${m.label} • Obsidian Command Center</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Your 2027 Progress Hub</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Focus in the dark. Build every single day.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-black/40 backdrop-blur-md border border-cyan-400/30 text-xs font-bold shadow-sm shrink-0 text-cyan-200">
+              <span>${todayWorkout==='Calisthenics'?'🔥':todayWorkout==='Yoga'?'🧘':'🌿'}</span>
+              <span>Today: ${todayWorkout}${todayWorkout==='Calisthenics'?' (10m Cara)':todayWorkout==='Yoga'?' (Adriene CENTER)':' (Full Rest)'}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colorful KPI Stat Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-2xl p-4 sm:p-5 border border-purple-100 dark:border-slate-700 border-t-4 border-t-lavender-500 shadow-sm hover:-translate-y-0.5 transition">
+            <p class="text-xs font-bold text-lavender-600 dark:text-lavender-400">Overall Completion</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${s.overallPct}%</p>
+            <div class="w-full h-2 bg-purple-100 dark:bg-slate-700 rounded-full mt-3 overflow-hidden"><div class="h-full bg-gradient-to-r from-lavender-500 to-pink-500 rounded-full" style="width:${s.overallPct}%"></div></div>
+          </div>
+
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-2xl p-4 sm:p-5 border border-amber-100 dark:border-slate-700 border-t-4 border-t-amber-400 shadow-sm hover:-translate-y-0.5 transition">
+            <p class="text-xs font-bold text-amber-600 dark:text-amber-400">Best Streak</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${s.currentStreak} <span class="text-sm font-semibold text-slate-400">days</span></p>
+            <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-2 font-semibold">🔥 Keep the flow going</p>
+          </div>
+
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-2xl p-4 sm:p-5 border border-sky-100 dark:border-slate-700 border-t-4 border-t-skywater-400 shadow-sm hover:-translate-y-0.5 transition">
+            <p class="text-xs font-bold text-sky-600 dark:text-sky-400">Water Today</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${waterTodayL}<span class="text-sm font-semibold text-slate-400"> / 2.25L</span></p>
+            <div class="w-full h-2 bg-sky-100 dark:bg-slate-700 rounded-full mt-3 overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-400 to-cyan-500 rounded-full" style="width:${Math.min(100, Math.round((todayRec.waterGlasses||0)/9*100))}%"></div></div>
+          </div>
+
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-2xl p-4 sm:p-5 border border-indigo-100 dark:border-slate-700 border-t-4 border-t-indigo-500 shadow-sm hover:-translate-y-0.5 transition">
+            <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400">DSA Solved</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${dsaSolved}<span class="text-sm font-semibold text-slate-400">/${dsaTotal}</span></p>
+            <div class="w-full h-2 bg-indigo-100 dark:bg-slate-700 rounded-full mt-3 overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full" style="width:${Math.round(dsaSolved/Math.max(1,dsaTotal)*100)}%"></div></div>
+          </div>
+        </div>
+
+        <!-- Quick Snapshot: Money & Journal -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <button onclick="switchTab('money')" class="text-left bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-4 border border-emerald-500/20 border-l-4 border-l-emerald-400 shadow-sm hover:-translate-y-0.5 transition flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-emerald-400">💰 ${m.label} Spending</p>
+              <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">₹${monthSpent.toLocaleString('en-IN')} <span class="text-xs font-semibold text-slate-400">/ ₹${Number(monthBudget).toLocaleString('en-IN')}</span></p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Remaining: ₹${Math.max(0, monthBudget - monthSpent).toLocaleString('en-IN')}</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">Open →</span>
+          </button>
+
+          <button onclick="switchTab('todo')" class="text-left bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-4 border border-cyan-500/20 border-l-4 border-l-cyan-400 shadow-sm hover:-translate-y-0.5 transition flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-cyan-400">✅ Daily To-Do List</p>
+              <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${(state.dailyTodos||[]).filter(t=>t.done).length}<span class="text-xs font-semibold text-slate-400"> / ${(state.dailyTodos||[]).length} done</span></p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${(state.dailyTodos||[]).filter(t=>!t.done).length} remaining tasks</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 text-xs font-bold">Tasks →</span>
+          </button>
+        </div>
+
+        <!-- Main Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm">
+            <div class="mb-3">
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-white">Daily Completion % Over Time</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Colorful momentum curve across ${m.label}</p>
+            </div>
+            <div class="relative h-60 w-full"><canvas id="lineChart"></canvas></div>
+          </div>
+
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm">
+            <div class="mb-3">
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-white">Per-Habit Completion</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Each habit in its own signature color</p>
+            </div>
+            <div class="relative h-60 w-full"><canvas id="barChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Month-over-Month + Deadlines -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div class="lg:col-span-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-white">Month-over-Month Comparison</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Overall, Workouts, Water &amp; Reading side by side</p>
+              </div>
+              <button onclick="openAddMonthModal()" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ Add Month</button>
+            </div>
+            <div class="relative h-60 w-full"><canvas id="momChart"></canvas></div>
+          </div>
+
+          <!-- Upcoming Alerts Panel -->
+          <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-white">Deadlines &amp; Alerts</h3>
+              <button onclick="requestBrowserNotifications()" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hover:opacity-90">🔔 Alerts</button>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${upcoming.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">No upcoming deadlines yet. Add one in Calendar or YouTube Hub.</p>` :
+                upcoming.map(item => `
+                  <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 border-l-4 ${item.category==='YouTube'?'border-l-red-500':item.category==='DSA'?'border-l-indigo-500':'border-l-amber-400'} flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.title)}</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">${item.category} • Due ${item.date}</p>
+                    </div>
+                  </div>
+                `).join('')
+              }
+            </div>
+            <button onclick="switchTab('tracker')" class="mt-4 w-full py-2.5 rounded-2xl bg-gradient-to-r from-coral-500 to-sunset-400 hover:opacity-95 text-white text-xs font-bold shadow-md transition">Log Today's Habits →</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderDashboardCharts() {
+      destroyCharts();
+      const isDark = state.theme === 'dark';
+      const textColor = isDark ? '#CBD5E1' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.10)';
+      const m = getActiveMonth();
+      const s = computeMonthStats(m);
+
+      // 1. Gradient Line Chart
+      const lineCtx = document.getElementById('lineChart');
+      if (lineCtx) {
+        const ctx = lineCtx.getContext('2d');
+        const gradFill = ctx.createLinearGradient(0, 0, 0, 240);
+        gradFill.addColorStop(0, 'rgba(139, 92, 246, 0.38)');
+        gradFill.addColorStop(0.5, 'rgba(236, 72, 153, 0.16)');
+        gradFill.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+
+        chartInstances.line = new Chart(lineCtx, {
+          type: 'line',
+          data: {
+            labels: Array.from({ length: s.daysCount }, (_, i) => i + 1),
+            datasets: [{
+              label: 'Daily %',
+              data: s.dailyPct,
+              borderColor: '#8b5cf6',
+              backgroundColor: gradFill,
+              fill: true,
+              tension: 0.38,
+              pointRadius: 3,
+              pointBackgroundColor: '#ec4899',
+              pointBorderColor: '#fff',
+              pointBorderWidth: 1.5,
+              pointHoverRadius: 6,
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => v+'%' }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, maxTicksLimit: 11 }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 2. Rainbow Per-Habit Bar Chart
+      const barCtx = document.getElementById('barChart');
+      if (barCtx) {
+        chartInstances.bar = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Strength', 'Yoga', 'Water', 'No Junk', 'Meditation', 'Reading'],
+            datasets: [{
+              label: 'Completion %',
+              data: [s.calPct, s.yogaPct, s.waterPct, s.junkPct, s.medPct, s.readPct],
+              backgroundColor: ['#ff6b6b', '#a78bfa', '#38bdf8', '#34d399', '#fbbf24', '#f472b6'],
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => v+'%' }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, font: { size: 11, weight: '600' } }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 3. Colorful Month-over-Month Grouped Chart
+      const momCtx = document.getElementById('momChart');
+      if (momCtx) {
+        const keys = Object.keys(state.months).sort();
+        const labels = keys.map(k => state.months[k].label.split(' ')[0].slice(0,3) + ' ' + state.months[k].year);
+        const overallData = keys.map(k => computeMonthStats(state.months[k]).overallPct);
+        const workoutData = keys.map(k => computeMonthStats(state.months[k]).workoutPct);
+        const waterData = keys.map(k => computeMonthStats(state.months[k]).waterPct);
+        const readData = keys.map(k => computeMonthStats(state.months[k]).readPct);
+
+        chartInstances.mom = new Chart(momCtx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Overall %', data: overallData, backgroundColor: '#6366f1', borderRadius: 6 },
+              { label: 'Workouts', data: workoutData, backgroundColor: '#ff6b6b', borderRadius: 6 },
+              { label: 'Water', data: waterData, backgroundColor: '#38bdf8', borderRadius: 6 },
+              { label: 'Reading', data: readData, backgroundColor: '#f472b6', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => v+'%' }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: textColor, boxWidth: 12, font: { size: 11, weight: '600' } } } }
+          }
+        });
+      }
+    }
+
+    // =====================================================================
+    // 10.5 MONEY TRACKER (₹ EXPENSE & BUDGET TRACKER)
+    // =====================================================================
+    let moneyCatFilter = 'All';
+    let moneyChartInstance = null;
+
+    function getMonthTransactions(monthId) {
+      return (state.moneyTransactions || [])
+        .filter(t => (t.date || '').startsWith(monthId))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function renderMoney() {
+      const m = getActiveMonth();
+      const budget = Number(state.monthlyBudgets?.[m.id] ?? 2000);
+      const txs = getMonthTransactions(m.id);
+      const totalIncome = txs.filter(t => t.type === 'Income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalSpent = txs.filter(t => t.type === 'Expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const remaining = budget + totalIncome - totalSpent;
+      const budgetPct = budget > 0 ? Math.min(100, Math.round((totalSpent / budget) * 100)) : 0;
+      const isOver = totalSpent > budget;
+
+      const filteredTxs = moneyCatFilter === 'All' ? txs : txs.filter(t => t.category === moneyCatFilter);
+      const defaultDate = `${m.year}-${String(m.monthIndex+1).padStart(2,'0')}-${String(Math.min(getTodayDateParts().day, getDaysInMonth(m.year, m.monthIndex))).padStart(2,'0')}`;
+
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${m.label} • ₹ Expense &amp; Budget Tracker</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Money Tracker</h2>
+          </div>
+          <div class="flex items-center gap-2 bg-white/90 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 rounded-2xl px-3 py-2 shadow-sm">
+            <span class="text-xs font-bold text-slate-500">Monthly Budget ₹</span>
+            <input type="number" min="0" value="${budget}" onchange="updateMonthlyBudget(this.value)" class="w-24 bg-transparent font-extrabold text-sm text-emerald-600 dark:text-emerald-400 focus:outline-none text-right" />
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl p-4 sm:p-5 border border-emerald-100 dark:border-slate-700 border-t-4 border-t-emerald-500 shadow-sm">
+            <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Total Income</p>
+            <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">₹${totalIncome.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-1">Pocket money / freelance / gifts</p>
+          </div>
+          <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl p-4 sm:p-5 border border-rose-100 dark:border-slate-700 border-t-4 border-t-rose-500 shadow-sm">
+            <p class="text-xs font-bold text-rose-600 dark:text-rose-400">Total Spent</p>
+            <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">₹${totalSpent.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] ${isOver ? 'text-rose-500 font-bold' : 'text-slate-400'} mt-1">${budgetPct}% of ₹${budget.toLocaleString('en-IN')} budget</p>
+          </div>
+          <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl p-4 sm:p-5 border border-amber-100 dark:border-slate-700 border-t-4 border-t-amber-400 shadow-sm">
+            <p class="text-xs font-bold text-amber-600 dark:text-amber-400">Remaining Balance</p>
+            <p class="text-2xl font-extrabold ${remaining < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'} mt-1">₹${remaining.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-1">Budget + Income − Spent</p>
+          </div>
+        </div>
+
+        <!-- Budget Progress Bar -->
+        <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold mb-2">
+            <span class="text-slate-700 dark:text-slate-200">Budget Progress (${m.label})</span>
+            <span class="${isOver ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">₹${totalSpent.toLocaleString('en-IN')} / ₹${budget.toLocaleString('en-IN')} (${budgetPct}%)</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 ${isOver ? 'bg-gradient-to-r from-rose-500 to-red-500' : 'bg-gradient-to-r from-emerald-400 via-teal-500 to-amber-400'}" style="width:${budgetPct}%"></div>
+          </div>
+        </div>
+
+        <!-- Add Transaction + Category Doughnut Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <form onsubmit="addMoneyTransaction(event)" class="lg:col-span-3 bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm space-y-3">
+            <h3 class="font-extrabold text-base text-slate-800 dark:text-white">Quick Add Transaction</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Amount (₹)</label>
+                <input id="txAmount" type="number" step="0.01" min="1" required placeholder="e.g. 60" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Type</label>
+                <select id="txType" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold">
+                  <option value="Expense">Expense (−)</option>
+                  <option value="Income">Income (+)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Category</label>
+                <select id="txCategory" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold">
+                  ${MONEY_CATEGORIES.map(c => `<option value="${c.id}">${c.id}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Date</label>
+                <input id="txDate" type="date" required value="${defaultDate}" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-medium" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Note (optional)</label>
+              <input id="txNote" type="text" placeholder="e.g. Canteen tea, bus pass, notebook..." class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white text-sm font-bold shadow-md transition">+ Save Transaction</button>
+          </form>
+
+          <div class="lg:col-span-2 bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm flex flex-col">
+            <h3 class="font-extrabold text-base text-slate-800 dark:text-white mb-1">Spending Breakdown</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">By category for ${m.label}</p>
+            <div class="relative flex-1 min-h-[210px]"><canvas id="moneyDoughnutChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Filtered Transaction List -->
+        <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base text-slate-800 dark:text-white">Transactions (${filteredTxs.length})</h3>
+            <select onchange="moneyCatFilter=this.value; renderMain()" class="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs font-bold">
+              <option value="All" ${moneyCatFilter==='All'?'selected':''}>All Categories</option>
+              ${MONEY_CATEGORIES.map(c => `<option value="${c.id}" ${moneyCatFilter===c.id?'selected':''}>${c.id}</option>`).join('')}
+            </select>
+          </div>
+          <div class="space-y-2">
+            ${filteredTxs.length === 0 ? `<p class="text-xs text-slate-400 text-center py-6">No transactions logged for ${m.label} yet.</p>` :
+              filteredTxs.map(tx => {
+                const catObj = MONEY_CATEGORIES.find(c => c.id === tx.category) || MONEY_CATEGORIES[5];
+                const isInc = tx.type === 'Income';
+                return `<div class="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${catObj.badge}">${escapeHtml(tx.category)}</span>
+                      <span class="text-[11px] text-slate-400 font-medium">${tx.date}</span>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1 truncate">${escapeHtml(tx.note || tx.category)}</p>
+                  </div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-sm font-extrabold ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${isInc ? '+' : '−'}₹${Number(tx.amount).toLocaleString('en-IN')}</span>
+                    <button onclick="openEditTxModal('${tx.id}')" title="Edit" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs hover:border-indigo-400">✎</button>
+                    <button onclick="deleteMoneyTransaction('${tx.id}')" title="Delete" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs text-rose-500 hover:bg-rose-50">✕</button>
+                  </div>
+                </div>`;
+              }).join('')
+            }
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderMoneyChart() {
+      if (moneyChartInstance) { moneyChartInstance.destroy(); moneyChartInstance = null; }
+      const canvas = document.getElementById('moneyDoughnutChart');
+      if (!canvas) return;
+      const m = getActiveMonth();
+      const txs = getMonthTransactions(m.id).filter(t => t.type === 'Expense');
+      const labels = [], data = [], colors = [];
+      MONEY_CATEGORIES.forEach(c => {
+        const sum = txs.filter(t => t.category === c.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+        if (sum > 0) { labels.push(c.id); data.push(sum); colors.push(c.color); }
+      });
+      const isDark = state.theme === 'dark';
+      moneyChartInstance = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['No expenses yet'],
+          datasets: [{
+            data: data.length ? data : [1],
+            backgroundColor: colors.length ? colors : [isDark ? '#334155' : '#e2e8f0'],
+            borderWidth: 2,
+            borderColor: isDark ? '#1e293b' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: isDark ? '#cbd5e1' : '#475569', boxWidth: 10, font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    function updateMonthlyBudget(val) {
+      const m = getActiveMonth();
+      state.monthlyBudgets[m.id] = Math.max(0, Number(val || 0));
+      saveState(); renderMain(); showToast('Monthly budget updated!');
+    }
+
+    function addMoneyTransaction(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const type = document.getElementById('txType').value;
+      const category = document.getElementById('txCategory').value;
+      const date = document.getElementById('txDate').value;
+      const note = document.getElementById('txNote').value.trim();
+      if (!amount || amount <= 0 || !date) return;
+      state.moneyTransactions.push({ id: 'tx-' + Date.now(), amount, type, category, date, note });
+      saveState(); renderMain(); showToast(`${type} ₹${amount} saved!`);
+    }
+
+    function deleteMoneyTransaction(id) {
+      state.moneyTransactions = state.moneyTransactions.filter(t => t.id !== id);
+      saveState(); renderMain(); showToast('Transaction deleted');
+    }
+
+    function openEditTxModal(id) {
+      const tx = state.moneyTransactions.find(t => t.id === id);
+      if (!tx) return;
+      openModal(`
+        <div class="p-6 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Edit Transaction</h3><button onclick="closeModal()">✕</button></div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="editTxAmount" type="number" step="0.01" value="${tx.amount}" class="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+            <select id="editTxType" class="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Expense" ${tx.type==='Expense'?'selected':''}>Expense</option>
+              <option value="Income" ${tx.type==='Income'?'selected':''}>Income</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="editTxCat" class="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              ${MONEY_CATEGORIES.map(c => `<option value="${c.id}" ${tx.category===c.id?'selected':''}>${c.id}</option>`).join('')}
+            </select>
+            <input id="editTxDate" type="date" value="${tx.date}" class="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <input id="editTxNote" value="${escapeHtml(tx.note||'')}" placeholder="Note" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+            <button onclick="saveEditTx('${tx.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-white">Save Changes</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveEditTx(id) {
+      const tx = state.moneyTransactions.find(t => t.id === id);
+      if (!tx) return;
+      tx.amount = parseFloat(document.getElementById('editTxAmount').value) || tx.amount;
+      tx.type = document.getElementById('editTxType').value;
+      tx.category = document.getElementById('editTxCat').value;
+      tx.date = document.getElementById('editTxDate').value || tx.date;
+      tx.note = document.getElementById('editTxNote').value.trim();
+      saveState(); closeModal(); renderMain(); showToast('Transaction updated!');
+    }
+
+    // =====================================================================
+    // 10.6 ONE-YEAR DAILY JOURNAL + DOODLE CANVAS + VOICE-TO-TEXT RECORDER
+    // =====================================================================
+    let selectedJournalDate = null;
+    let isVoiceRecording = false;
+    let speechRec = null;
+    let doodleColor = '#6366f1';
+    let doodleSize = 4;
+    let doodleEraser = false;
+    let doodleUndoStack = [];
+    let isDrawing = false;
+
+    function getDefaultJournalDate() {
+      if (selectedJournalDate) return selectedJournalDate;
+      const t = getTodayDateParts();
+      const todayStr = `${t.year}-${String(t.monthIndex+1).padStart(2,'0')}-${String(t.day).padStart(2,'0')}`;
+      return todayStr;
+    }
+
+    function getJournalEntry(dateStr) {
+      return state.journalEntries[dateStr] || { mood: '', text: '', doodle: '' };
+    }
+
+    function renderJournal() {
+      const m = getActiveMonth();
+      selectedJournalDate = getDefaultJournalDate();
+      const entry = getJournalEntry(selectedJournalDate);
+      const daysCount = getDaysInMonth(m.year, m.monthIndex);
+
+      const savedList = Object.keys(state.journalEntries || {})
+        .filter(k => {
+          const e = state.journalEntries[k];
+          return e && (e.text?.trim() || e.doodle || e.mood);
+        })
+        .sort((a, b) => b.localeCompare(a));
+
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-fuchsia-600 dark:text-fuchsia-400">One Line a Day • Voice &amp; Doodle</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">1-Year Journal</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="journalDatePicker" type="date" value="${selectedJournalDate}" onchange="selectJournalDate(this.value)" class="rounded-xl border border-fuchsia-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold shadow-sm" />
+            <button onclick="goJournalToday()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-xs font-bold shadow-md hover:opacity-95">Today</button>
+          </div>
+        </div>
+
+        <!-- 1-Year / Month Grid Overview -->
+        <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-sm text-slate-800 dark:text-white">${m.label} Memory Grid</h3>
+            <span class="text-[11px] text-slate-400">Tap any day to write or view</span>
+          </div>
+          <div class="grid grid-cols-7 sm:grid-cols-11 gap-1.5">
+            ${Array.from({length: daysCount}, (_, i) => {
+              const d = i + 1;
+              const dStr = `${m.year}-${String(m.monthIndex+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+              const e = state.journalEntries[dStr];
+              const hasContent = e && (e.text?.trim() || e.doodle || e.mood);
+              const moodObj = e?.mood ? JOURNAL_MOODS.find(x => x.id === e.mood) : null;
+              const isSel = dStr === selectedJournalDate;
+              return `<button onclick="selectJournalDate('${dStr}')" class="p-1.5 rounded-xl border text-center transition ${isSel ? 'ring-2 ring-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/50 border-fuchsia-300' : hasContent ? 'bg-pink-50/70 dark:bg-slate-700/70 border-pink-200 dark:border-fuchsia-800' : 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-100 dark:border-slate-700'}">
+                <div class="text-[10px] font-bold text-slate-600 dark:text-slate-300">${d}</div>
+                <div class="text-xs leading-none mt-0.5">${moodObj ? moodObj.emoji : (e?.doodle ? '🎨' : e?.text?.trim() ? '📝' : '·')}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Active Day Entry: Mood + Voice-to-Text + Textarea -->
+        <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 border-t-4 border-t-fuchsia-500 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase text-fuchsia-500">Entry for ${selectedJournalDate}</p>
+              <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">How was your day?</h3>
+            </div>
+            <button id="voiceRecBtn" onclick="toggleVoiceRecorder()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition ${isVoiceRecording ? 'bg-rose-500 text-white animate-pulse' : 'bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white hover:opacity-95'}">
+              <span>${isVoiceRecording ? '⏹ Stop Recording' : '🎙️ Voice to Text'}</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${JOURNAL_MOODS.map(md => `
+              <button onclick="setJournalMood('${md.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${entry.mood === md.id ? md.cls + ' ring-2 ring-fuchsia-400 scale-105' : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">
+                ${md.emoji} ${md.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div>
+            <textarea id="journalTextInput" rows="5" oninput="saveJournalText(this.value)" placeholder="Write a few lines about your day — or tap Voice to Text and speak freely..." class="w-full rounded-2xl border border-fuchsia-100 dark:border-slate-600 bg-fuchsia-50/30 dark:bg-slate-900/50 p-4 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-fuchsia-400">${escapeHtml(entry.text || '')}</textarea>
+            <p id="voiceStatusText" class="text-[11px] text-slate-400 mt-1">Auto-saves locally as you type.</p>
+          </div>
+        </div>
+
+        <!-- Interactive Doodle Canvas -->
+        <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800 dark:text-white">🎨 Daily Doodle Pad</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Saved automatically with ${selectedJournalDate}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoDoodle()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-slate-200">↶ Undo</button>
+              <button onclick="clearDoodle()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-bold hover:bg-rose-100">Clear</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pb-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${DOODLE_COLORS.map(c => `<button onclick="setDoodleColor('${c}')" class="w-6 h-6 rounded-full border-2 transition ${(!doodleEraser && doodleColor===c) ? 'border-slate-900 dark:border-white scale-110 shadow' : 'border-white dark:border-slate-700'}" style="background-color:${c}"></button>`).join('')}
+            </div>
+            <button onclick="toggleDoodleEraser()" class="px-2.5 py-1 rounded-xl text-xs font-bold border ${doodleEraser ? 'bg-slate-800 text-white border-transparent' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">Eraser</button>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span>Size</span>
+              <input type="range" min="1" max="18" value="${doodleSize}" oninput="doodleSize=Number(this.value)" class="w-20 accent-fuchsia-500" />
+            </div>
+          </div>
+
+          <div class="w-full rounded-2xl overflow-hidden border-2 border-dashed border-fuchsia-200 dark:border-slate-600 bg-white touch-none">
+            <canvas id="doodleCanvas" class="w-full h-64 block cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- Saved Entries List -->
+        <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-700 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-base text-slate-800 dark:text-white">Saved Journal Memories (${savedList.length})</h3>
+          ${savedList.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Your first entry will appear right here.</p>` :
+            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${savedList.map(dStr => {
+                const e = state.journalEntries[dStr];
+                const moodObj = e.mood ? JOURNAL_MOODS.find(x => x.id === e.mood) : null;
+                return `<button onclick="selectJournalDate('${dStr}')" class="text-left p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 hover:border-fuchsia-300 transition flex items-start gap-3">
+                  ${e.doodle ? `<img src="${e.doodle}" class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />` : `<div class="w-16 h-16 rounded-xl bg-fuchsia-50 dark:bg-slate-800 flex items-center justify-center text-2xl shrink-0">${moodObj ? moodObj.emoji : '📝'}</div>`}
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-extrabold text-slate-800 dark:text-white">${dStr}</span>
+                      ${moodObj ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${moodObj.cls}">${moodObj.emoji} ${moodObj.label}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(e.text || (e.doodle ? 'Doodle saved.' : ''))}</p>
+                  </div>
+                </button>`;
+              }).join('')}
+            </div>`
+          }
+        </div>
+
+        <!-- Blooming Doodle Memory Garden -->
+        ${(() => {
+          const doodleDays = Object.keys(state.journalEntries || {})
+            .filter(k => state.journalEntries[k] && state.journalEntries[k].doodle)
+            .sort((a, b) => a.localeCompare(b));
+          return `
+          <div class="relative overflow-hidden bg-gradient-to-b from-sky-50/90 via-emerald-50/70 to-emerald-100/90 dark:from-slate-800/90 dark:via-emerald-950/35 dark:to-emerald-950/60 rounded-3xl p-5 sm:p-6 border border-emerald-200/80 dark:border-emerald-800/60 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Tap Any Flower to Bloom That Memory</p>
+                <h3 class="font-extrabold text-base sm:text-lg text-slate-800 dark:text-white">🌸 Your Doodle Memory Garden (${doodleDays.length})</h3>
+              </div>
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-slate-800/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700">🌱 ${doodleDays.length} ${doodleDays.length === 1 ? 'bloom' : 'blooms'} planted</span>
+            </div>
+
+            ${doodleDays.length === 0 ? `
+              <div class="py-10 text-center space-y-2">
+                <p class="text-3xl">🌱</p>
+                <p class="text-xs font-semibold text-emerald-800/80 dark:text-emerald-200/80">Your garden is ready! Draw your first doodle above to plant a blooming memory.</p>
+              </div>
+            ` : `
+              <div class="overflow-x-auto pb-3 no-scrollbar">
+                <div class="inline-flex items-end gap-5 sm:gap-7 min-w-full px-3 pt-4 pb-2 border-b-4 border-emerald-400/70 dark:border-emerald-600/60 rounded-b-xl">
+                  ${doodleDays.map((dStr, idx) => {
+                    const e = state.journalEntries[dStr];
+                    const moodObj = e.mood ? JOURNAL_MOODS.find(x => x.id === e.mood) : null;
+                    const stemH = 32 + ((idx * 17) % 34);
+                    const ringColors = ['ring-pink-300', 'ring-amber-300', 'ring-fuchsia-300', 'ring-sky-300', 'ring-violet-300', 'ring-rose-300'];
+                    const ring = ringColors[idx % ringColors.length];
+                    return `
+                    <button onclick="openGardenBloom('${dStr}')" class="group flex flex-col items-center shrink-0 focus:outline-none">
+                      <div class="garden-bloom relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-white dark:bg-slate-900 ring-4 ${ring} shadow-md overflow-hidden">
+                        <img src="${e.doodle}" alt="Doodle ${dStr}" class="w-full h-full object-cover rounded-full" />
+                        ${moodObj ? `<span class="absolute bottom-0.5 right-0.5 text-sm bg-white/95 dark:bg-slate-800 rounded-full px-0.5 shadow">${moodObj.emoji}</span>` : ''}
+                      </div>
+                      <div class="garden-stem w-1.5 rounded-full relative" style="height:${stemH}px">
+                        <span class="absolute -left-3 top-1/2 w-3 h-2 rounded-full bg-emerald-400/90 -rotate-45"></span>
+                        <span class="absolute -right-3 top-2/3 w-3 h-2 rounded-full bg-emerald-500/80 rotate-45"></span>
+                      </div>
+                      <span class="mt-1 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-200 bg-white/80 dark:bg-slate-800/80 px-2 py-0.5 rounded-full shadow-sm">${dStr}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `}
+          </div>`;
+        })()}
+      </div>`;
+    }
+
+    function openGardenBloom(dStr) {
+      const e = getJournalEntry(dStr);
+      const moodObj = e.mood ? JOURNAL_MOODS.find(x => x.id === e.mood) : null;
+      openModal(`
+        <div class="p-6 space-y-4 bloom-pop bg-gradient-to-b from-white to-emerald-50/60 dark:from-slate-900 dark:to-emerald-950/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🌸</span>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Bloomed Memory</p>
+                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">${dStr}</h3>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+          </div>
+          ${e.doodle ? `<div class="rounded-2xl overflow-hidden border-2 border-pink-200 dark:border-fuchsia-800 bg-white shadow-sm"><img src="${e.doodle}" alt="Doodle ${dStr}" class="w-full max-h-72 object-contain mx-auto" /></div>` : ''}
+          ${moodObj ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${moodObj.cls}">${moodObj.emoji} ${moodObj.label}</span>` : ''}
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line bg-white/80 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-100 dark:border-slate-700">${escapeHtml(e.text || 'A quiet doodle memory with no written note.')}</p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="closeModal(); selectJournalDate('${dStr}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-xs font-bold shadow-sm">Edit This Day</button>
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Close</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function selectJournalDate(dStr) {
+      if (isVoiceRecording && speechRec) { speechRec.stop(); isVoiceRecording = false; }
+      selectedJournalDate = dStr;
+      renderMain();
+    }
+
+    function goJournalToday() {
+      const t = getTodayDateParts();
+      selectJournalDate(`${t.year}-${String(t.monthIndex+1).padStart(2,'0')}-${String(t.day).padStart(2,'0')}`);
+    }
+
+    function setJournalMood(moodId) {
+      const d = getDefaultJournalDate();
+      if (!state.journalEntries[d]) state.journalEntries[d] = { mood: '', text: '', doodle: '' };
+      state.journalEntries[d].mood = state.journalEntries[d].mood === moodId ? '' : moodId;
+      saveState(); renderMain();
+    }
+
+    function saveJournalText(val) {
+      const d = getDefaultJournalDate();
+      if (!state.journalEntries[d]) state.journalEntries[d] = { mood: '', text: '', doodle: '' };
+      state.journalEntries[d].text = val;
+      saveState();
+    }
+
+    function toggleVoiceRecorder() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voiceStatusText');
+      if (!SR) {
+        showToast('Voice-to-Text is not supported in this browser. Try Chrome or Edge!', 'warn');
+        if (statusEl) statusEl.textContent = 'Browser does not support SpeechRecognition — please type instead or open in Chrome/Edge.';
+        return;
+      }
+
+      if (isVoiceRecording && speechRec) {
+        speechRec.stop();
+        return;
+      }
+
+      try {
+        speechRec = new SR();
+        speechRec.continuous = true;
+        speechRec.interimResults = true;
+        speechRec.lang = 'en-IN';
+        const textarea = document.getElementById('journalTextInput');
+        const baseText = textarea ? textarea.value : '';
+
+        speechRec.onstart = () => {
+          isVoiceRecording = true;
+          const btn = document.getElementById('voiceRecBtn');
+          if (btn) { btn.innerHTML = '<span>⏹ Stop Recording</span>'; btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition bg-rose-500 text-white animate-pulse'; }
+          if (statusEl) statusEl.textContent = 'Listening... speak naturally to transcribe into your journal.';
+        };
+
+        speechRec.onresult = (event) => {
+          let finalStr = '', interimStr = '';
+          for (let i = 0; i < event.results.length; i++) {
+            const tr = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalStr += tr + ' ';
+            else interimStr += tr;
+          }
+          const combined = (baseText ? baseText.trimEnd() + ' ' : '') + finalStr + interimStr;
+          if (textarea) textarea.value = combined;
+          saveJournalText((baseText ? baseText.trimEnd() + ' ' : '') + finalStr.trim());
+        };
+
+        speechRec.onerror = (ev) => {
+          showToast('Microphone error: ' + ev.error, 'warn');
+          isVoiceRecording = false;
+        };
+
+        speechRec.onend = () => {
+          isVoiceRecording = false;
+          const btn = document.getElementById('voiceRecBtn');
+          if (btn) { btn.innerHTML = '<span>🎙️ Voice to Text</span>'; btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white hover:opacity-95'; }
+          if (statusEl) statusEl.textContent = 'Voice transcription saved locally.';
+        };
+
+        speechRec.start();
+      } catch (err) {
+        showToast('Could not start voice recorder.', 'error');
+      }
+    }
+
+    function initDoodleCanvas() {
+      const canvas = document.getElementById('doodleCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, rect.width);
+      canvas.height = Math.max(200, rect.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      doodleUndoStack = [];
+      const entry = getJournalEntry(getDefaultJournalDate());
+      if (entry.doodle) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = entry.doodle;
+      }
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        doodleUndoStack.push(canvas.toDataURL('image/png'));
+        if (doodleUndoStack.length > 20) doodleUndoStack.shift();
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      };
+
+      const drawMove = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = doodleEraser ? doodleSize * 3 : doodleSize;
+        ctx.strokeStyle = doodleEraser ? '#ffffff' : doodleColor;
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      };
+
+      const endDraw = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        saveDoodleData(canvas.toDataURL('image/png'));
+      };
+
+      canvas.onmousedown = startDraw;
+      canvas.onmousemove = drawMove;
+      window.onmouseup = endDraw;
+      canvas.ontouchstart = startDraw;
+      canvas.ontouchmove = drawMove;
+      canvas.ontouchend = endDraw;
+    }
+
+    function saveDoodleData(dataUrl) {
+      const d = getDefaultJournalDate();
+      if (!state.journalEntries[d]) state.journalEntries[d] = { mood: '', text: '', doodle: '' };
+      state.journalEntries[d].doodle = dataUrl;
+      saveState();
+    }
+
+    function setDoodleColor(c) {
+      doodleEraser = false;
+      doodleColor = c;
+      renderMain();
+    }
+
+    function toggleDoodleEraser() {
+      doodleEraser = !doodleEraser;
+      renderMain();
+    }
+
+    function undoDoodle() {
+      const canvas = document.getElementById('doodleCanvas');
+      if (!canvas || !doodleUndoStack.length) return;
+      const ctx = canvas.getContext('2d');
+      const prev = doodleUndoStack.pop();
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        saveDoodleData(canvas.toDataURL('image/png'));
+      };
+      img.src = prev;
+    }
+
+    function clearDoodle() {
+      const canvas = document.getElementById('doodleCanvas');
+      if (!canvas) return;
+      doodleUndoStack.push(canvas.toDataURL('image/png'));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      saveDoodleData('');
+      showToast('Doodle cleared');
+    }
+
+    // =====================================================================
+    // 10.7 DAILY TO-DO LIST
+    // =====================================================================
+    let todoFilter = 'All';
+
+    function renderTodo() {
+      const todos = state.dailyTodos || [];
+      const doneCount = todos.filter(t => t.done).length;
+      const pct = todos.length ? Math.round((doneCount / todos.length) * 100) : 0;
+      const filtered = todoFilter === 'All' ? todos : todoFilter === 'Active' ? todos.filter(t => !t.done) : todos.filter(t => t.done);
+
+      const prioStyle = p => p === 'High'
+        ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        : p === 'Medium'
+        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-cyan-400">Daily Focus &amp; Quick Wins</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Daily To-Do List</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${doneCount}/${todos.length} Completed (${pct}%)</span>
+            ${doneCount > 0 ? `<button onclick="clearCompletedTodos()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700">Clear Done</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-violet-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+        </div>
+
+        <!-- Add Task Form -->
+        <form onsubmit="addDailyTodo(event)" class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-zinc-800 shadow-lg flex flex-col sm:flex-row gap-3">
+          <input id="todoInput" type="text" required placeholder="Add a task for today..." class="flex-1 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+          <select id="todoPriority" class="rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-2.5 text-sm font-bold text-slate-800 dark:text-zinc-200">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 hover:opacity-95 text-white text-sm font-bold shadow-md transition shrink-0">+ Add Task</button>
+        </form>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2">
+          ${['All','Active','Completed'].map(f => `
+            <button onclick="todoFilter='${f}'; renderMain()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${todoFilter===f ? 'bg-cyan-500 text-zinc-950 shadow' : 'bg-white/80 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800'}">${f}</button>
+          `).join('')}
+        </div>
+
+        <!-- Task List -->
+        <div class="space-y-2.5">
+          ${filtered.length === 0 ? `<div class="bg-white/60 dark:bg-zinc-900/60 rounded-3xl p-10 text-center border border-dashed border-slate-300 dark:border-zinc-800"><p class="text-sm font-semibold text-slate-400">No tasks here yet. Add one above!</p></div>` :
+            filtered.map(t => `
+              <div class="group bg-white/90 dark:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-zinc-800 hover:border-cyan-500/40 flex items-center justify-between gap-3 transition">
+                <button onclick="toggleDailyTodo('${t.id}')" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+                  <span class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${t.done ? 'bg-emerald-500 border-emerald-500 text-zinc-950 font-black' : 'border-zinc-500 hover:border-cyan-400'}">${t.done ? '✓' : ''}</span>
+                  <span class="text-sm font-semibold truncate ${t.done ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-800 dark:text-zinc-100'}">${escapeHtml(t.text)}</span>
+                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${prioStyle(t.priority)}">${t.priority}</span>
+                  <button onclick="deleteDailyTodo('${t.id}')" title="Delete" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition">✕</button>
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>`;
+    }
+
+    function addDailyTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('todoInput');
+      const prio = document.getElementById('todoPriority').value;
+      const text = input.value.trim();
+      if (!text) return;
+      if (!state.dailyTodos) state.dailyTodos = [];
+      state.dailyTodos.unshift({ id: 'td-' + Date.now(), text, priority: prio, done: false, createdAt: new Date().toISOString().slice(0,10) });
+      saveState(); renderMain(); showToast('Task added!');
+    }
+
+    function toggleDailyTodo(id) {
+      const t = (state.dailyTodos || []).find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveState(); renderMain();
+    }
+
+    function deleteDailyTodo(id) {
+      state.dailyTodos = (state.dailyTodos || []).filter(x => x.id !== id);
+      saveState(); renderMain(); showToast('Task removed');
+    }
+
+    function clearCompletedTodos() {
+      state.dailyTodos = (state.dailyTodos || []).filter(x => !x.done);
+      saveState(); renderMain(); showToast('Completed tasks cleared!');
+    }
+
+    // =====================================================================
+    // 6. DAILY TRACKER (WORKOUTS, WATER, HABITS & BASELINE)
+    // =====================================================================
+    let selectedTrackerDay = null;
+
+    function getSelectedTrackerDay(m) {
+      const t = getTodayDateParts();
+      if (!selectedTrackerDay) {
+        selectedTrackerDay = (t.year === m.year && t.monthIndex === m.monthIndex) ? t.day : 1;
+      }
+      const maxD = getDaysInMonth(m.year, m.monthIndex);
+      if (selectedTrackerDay > maxD) selectedTrackerDay = maxD;
+      return selectedTrackerDay;
+    }
+
+    function renderTracker() {
+      const m = getActiveMonth();
+      const s = computeMonthStats(m);
+      const day = getSelectedTrackerDay(m);
+      const rec = m.days[day] || (m.days[day] = { workout: '', waterGlasses: 0, water: '', noJunk: '', meditation: '', reading: '' });
+      const wType = getWorkoutTypeForDate(m.year, m.monthIndex, day);
+      const waterL = ((rec.waterGlasses || 0) * 0.25).toFixed(2);
+      const wLink = wType === 'Calisthenics' ? m.links.calisthenics : wType === 'Yoga' ? m.links.yoga : '';
+
+      const pillBtn = (field, val, label, activeCls) => {
+        const isOn = rec[field] === val;
+        return `<button onclick="setHabitStatus(${day}, '${field}', '${val}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isOn ? activeCls : 'bg-zinc-900/60 border-zinc-700 text-zinc-400 hover:text-zinc-200'}">${label}</button>`;
+      };
+
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-coral-400">${m.label} • Daily Check-In</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Daily Tracker</h2>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">${s.overallPct}% Month Completion</span>
+        </div>
+
+        <!-- Day Selector Strip -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-4 border border-slate-200 dark:border-zinc-800 shadow-sm">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${Array.from({ length: s.daysCount }, (_, i) => {
+              const d = i + 1;
+              const isSel = d === day;
+              const pct = s.dailyPct[i] || 0;
+              return `<button onclick="selectedTrackerDay=${d}; renderMain()" class="shrink-0 w-10 h-12 rounded-xl border text-center flex flex-col items-center justify-center transition ${isSel ? 'bg-gradient-to-b from-violet-600 to-cyan-500 text-white border-transparent shadow-md scale-105' : pct >= 75 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : pct >= 40 ? 'bg-amber-500/15 border-amber-500/30 text-amber-300' : 'bg-zinc-950/60 border-zinc-800 text-zinc-400'}">
+                <span class="text-xs font-extrabold">${d}</span>
+                <span class="text-[9px] opacity-80">${pct}%</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Workout Card -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 border-t-4 ${wType==='Calisthenics'?'border-t-coral-500':wType==='Yoga'?'border-t-lavender-500':'border-t-emerald-500'} shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase text-zinc-400">Day ${day} Workout • ${m.label}</p>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">${wType === 'Calisthenics' ? '🔥 Calisthenics (Mon/Wed/Fri)' : wType === 'Yoga' ? '🧘 Yoga (Tue/Thu/Sat)' : '🌿 Sunday Full Rest Day'}</h3>
+            </div>
+            ${wLink ? `<a href="${escapeHtml(wLink)}" target="_blank" class="px-3.5 py-2 rounded-xl bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-bold hover:bg-violet-500/25 transition">▶ Open Video</a>` : ''}
+          </div>
+          ${wType === 'Rest' ? `<p class="text-xs text-emerald-400 font-semibold">Enjoy your rest day! No workout tracked on Sundays.</p>` : `
+            <div class="flex flex-wrap gap-2">
+              ${pillBtn('workout', 'done', '✓ Done', 'bg-emerald-500 text-zinc-950 border-emerald-400')}
+              ${pillBtn('workout', 'skip', '🌿 Guilt-Free Rest / Skip', 'bg-amber-500/20 text-amber-300 border-amber-500/40')}
+              ${pillBtn('workout', '', 'Reset', 'bg-zinc-800 text-zinc-300 border-zinc-600')}
+            </div>
+          `}
+        </div>
+
+        <!-- Water + Core Habits -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 border-t-4 border-t-sky-400 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-base text-slate-900 dark:text-white">💧 Water Intake</h3>
+              <span class="text-sm font-extrabold text-sky-400">${waterL} / 2.25 L</span>
+            </div>
+            <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-sky-400 to-cyan-400 rounded-full transition-all" style="width:${Math.min(100, Math.round((rec.waterGlasses||0)/9*100))}%"></div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="adjustWater(${day}, -1)" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold">−250ml</button>
+              <button onclick="adjustWater(${day}, 1)" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-zinc-950 text-xs font-extrabold shadow">+250ml Glass</button>
+            </div>
+          </div>
+
+          <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 space-y-3">
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Core Daily Habits</h3>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-emerald-400">🥗 No Chips / Junk</span>
+                <div class="flex gap-1.5">
+                  ${pillBtn('noJunk', 'done', 'Done', 'bg-emerald-500 text-zinc-950 border-emerald-400')}
+                  ${pillBtn('noJunk', 'half', 'Half', 'bg-amber-500/20 text-amber-300 border-amber-500/40')}
+                  ${pillBtn('noJunk', 'missed', 'Miss', 'bg-rose-500/20 text-rose-300 border-rose-500/40')}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <a href="${escapeHtml(m.links.meditation)}" target="_blank" class="text-xs font-bold text-amber-400 hover:underline">🧘 7-Min Meditation ↗</a>
+                <div class="flex gap-1.5">
+                  ${pillBtn('meditation', 'done', 'Done', 'bg-amber-400 text-zinc-950 border-amber-300')}
+                  ${pillBtn('meditation', 'half', 'Half', 'bg-amber-500/20 text-amber-300 border-amber-500/40')}
+                  ${pillBtn('meditation', 'missed', 'Miss', 'bg-rose-500/20 text-rose-300 border-rose-500/40')}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-pink-400">📖 5 Pages Reading</span>
+                <div class="flex gap-1.5">
+                  ${pillBtn('reading', 'done', 'Done', 'bg-pink-500 text-white border-pink-400')}
+                  ${pillBtn('reading', 'half', 'Half', 'bg-amber-500/20 text-amber-300 border-amber-500/40')}
+                  ${pillBtn('reading', 'missed', 'Miss', 'bg-rose-500/20 text-rose-300 border-rose-500/40')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Baseline & Goal -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">🎯 ${m.label} Baseline &amp; Goal</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-400 mb-1">Start Push-ups</label>
+              <input value="${escapeHtml(m.baseline.startPushups)}" onchange="updateBaseline('startPushups', this.value)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-400 mb-1">Start Plank</label>
+              <input value="${escapeHtml(m.baseline.startPlank)}" onchange="updateBaseline('startPlank', this.value)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-zinc-400 mb-1">Month Goal</label>
+              <input value="${escapeHtml(m.baseline.goalText)}" onchange="updateBaseline('goalText', this.value)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200" />
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function setHabitStatus(day, field, val) {
+      const m = getActiveMonth();
+      if (!m.days[day]) m.days[day] = { workout: '', waterGlasses: 0, water: '', noJunk: '', meditation: '', reading: '' };
+      m.days[day][field] = m.days[day][field] === val ? '' : val;
+      saveState(); renderMain();
+    }
+
+    function adjustWater(day, delta) {
+      const m = getActiveMonth();
+      if (!m.days[day]) m.days[day] = { workout: '', waterGlasses: 0, water: '', noJunk: '', meditation: '', reading: '' };
+      const next = Math.max(0, Math.min(12, (m.days[day].waterGlasses || 0) + delta));
+      m.days[day].waterGlasses = next;
+      m.days[day].water = next >= 8 ? 'done' : next >= 4 ? 'half' : '';
+      saveState(); renderMain();
+    }
+
+    function updateBaseline(field, val) {
+      getActiveMonth().baseline[field] = val;
+      saveState(); showToast('Baseline saved!');
+    }
+
+    // =====================================================================
+    // 7. CAREER • DSA HUB (GRIND 169 + QUIZ MODAL)
+    // =====================================================================
+    function renderDSA() {
+      const solved = state.dsaProblems.filter(p => p.solved).length;
+      const total = state.dsaProblems.length;
+      const pct = Math.round((solved / Math.max(1, total)) * 100);
+
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-400">Career • Grind 169 Core 25</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">DSA Hub</h2>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${solved}/${total} Solved (${pct}%)</span>
+        </div>
+
+        <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-4 border border-slate-200 dark:border-zinc-800 space-y-2">
+          <label class="text-[11px] font-bold uppercase text-indigo-400">January DSA Goal</label>
+          <input value="${escapeHtml(state.dsaGoal)}" onchange="state.dsaGoal=this.value; saveState(); showToast('DSA goal updated!')" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 font-medium" />
+          <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full" style="width:${pct}%"></div></div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${state.dsaProblems.map(p => {
+            const topicCls = TOPIC_COLORS[p.topic] || 'bg-zinc-800 text-zinc-300';
+            return `<div class="bg-white/90 dark:bg-zinc-900/90 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 hover:border-indigo-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+              <div class="flex items-start gap-3 min-w-0">
+                <button onclick="toggleDSASolved(${p.id})" class="mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${p.solved ? 'bg-emerald-500 border-emerald-500 text-zinc-950 font-black' : 'border-zinc-500 hover:border-indigo-400'}">${p.solved ? '✓' : ''}</button>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold ${p.solved ? 'line-through text-zinc-500' : 'text-slate-900 dark:text-white'}">${p.id}. ${escapeHtml(p.title)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${topicCls}">${escapeHtml(p.topic)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.difficulty==='Easy'?'bg-emerald-500/15 text-emerald-300':'bg-amber-500/15 text-amber-300'}">${p.difficulty}</span>
+                    ${p.quizPassed ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">Quiz ✓</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0 pl-8 sm:pl-0">
+                <a href="${escapeHtml(p.lc)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold">LeetCode ↗</a>
+                <a href="${escapeHtml(p.yt)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-bold">Video ↗</a>
+                <button onclick="openDSAQuiz(${p.id})" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-xs font-bold">Quick Quiz</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function toggleDSASolved(id) {
+      const p = state.dsaProblems.find(x => x.id === id);
+      if (!p) return;
+      p.solved = !p.solved;
+      saveState(); renderMain();
+    }
+
+    function openDSAQuiz(id) {
+      const p = state.dsaProblems.find(x => x.id === id);
+      if (!p || !p.quiz || !p.quiz.length) return;
+      const q = p.quiz[0];
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase text-indigo-400">Quick Concept Quiz</p>
+              <h3 class="text-lg font-extrabold text-white">${escapeHtml(p.title)}</h3>
+            </div>
+            <button onclick="closeModal()" class="text-zinc-400">✕</button>
+          </div>
+          <p class="text-sm font-semibold text-zinc-200">${escapeHtml(q.q)}</p>
+          <div class="space-y-2" id="quizOptions">
+            ${q.opts.map((opt, idx) => `
+              <button onclick="answerDSAQuiz(${p.id}, ${idx})" class="w-full text-left px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-800/70 hover:border-indigo-400 text-sm text-zinc-100 font-medium transition">${escapeHtml(opt)}</button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden p-3.5 rounded-2xl text-xs font-semibold"></div>
+        </div>
+      `);
+    }
+
+    function answerDSAQuiz(id, chosenIdx) {
+      const p = state.dsaProblems.find(x => x.id === id);
+      if (!p) return;
+      const q = p.quiz[0];
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+      if (chosenIdx === q.ans) {
+        p.quizPassed = true;
+        saveState();
+        fb.className = 'p-3.5 rounded-2xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        fb.textContent = '✓ Correct! ' + q.exp;
+      } else {
+        fb.className = 'p-3.5 rounded-2xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        fb.textContent = '✕ Not quite. ' + q.exp;
+      }
+      renderMain();
+    }
+
+    // =====================================================================
+    // 8. CAREER • YOUTUBE PIPELINE
+    // =====================================================================
+    function renderYouTube() {
+      const vids = state.youtubeVideos || [];
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-red-400">Tue Script • Sat Film • Sun Edit &amp; Post</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">YouTube Pipeline</h2>
+          </div>
+          <button onclick="openAddYouTubeModal()" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-red-500 to-rose-500 text-white text-xs font-bold shadow-md">+ New Video Idea</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${vids.length === 0 ? `<p class="text-xs text-zinc-400 col-span-full text-center py-8">No video ideas yet. Add your first one!</p>` :
+            vids.map(v => `
+              <div class="bg-white/90 dark:bg-zinc-900/90 rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(v.title)}</h3>
+                  <button onclick="deleteYouTubeVideo('${v.id}')" class="text-zinc-500 hover:text-rose-400 text-xs">✕</button>
+                </div>
+                <p class="text-xs text-zinc-400">${escapeHtml(v.hook || '')}</p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <select onchange="updateYouTubeStage('${v.id}', this.value)" class="rounded-xl border px-2.5 py-1 text-[11px] font-bold ${YT_STAGE_STYLES[v.stage] || ''}">
+                    ${['Idea','Scripted','Filmed','Edited','Posted'].map(st => `<option value="${st}" ${v.stage===st?'selected':''}>${st}</option>`).join('')}
+                  </select>
+                  ${v.deadline ? `<span class="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-xl">Due ${v.deadline}</span>` : ''}
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>`;
+    }
+
+    function openAddYouTubeModal() {
+      openModal(`
+        <div class="p-6 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-white">Add YouTube Video</h3><button onclick="closeModal()" class="text-zinc-400">✕</button></div>
+          <input id="ytTitle" placeholder="Video title or idea" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+          <textarea id="ytHook" rows="2" placeholder="Hook / summary" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="ytStage" class="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white">
+              ${['Idea','Scripted','Filmed','Edited','Posted'].map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+            <input id="ytDeadline" type="date" class="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300">Cancel</button>
+            <button onclick="saveNewYouTubeVideo()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-500 text-white">Save Video</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewYouTubeVideo() {
+      const title = document.getElementById('ytTitle').value.trim();
+      if (!title) return;
+      state.youtubeVideos.unshift({
+        id: 'yt-' + Date.now(),
+        title,
+        hook: document.getElementById('ytHook').value.trim(),
+        stage: document.getElementById('ytStage').value,
+        deadline: document.getElementById('ytDeadline').value
+      });
+      saveState(); closeModal(); renderMain(); showToast('Video added!');
+    }
+
+    function updateYouTubeStage(id, stage) {
+      const v = state.youtubeVideos.find(x => x.id === id);
+      if (v) { v.stage = stage; saveState(); renderMain(); }
+    }
+
+    function deleteYouTubeVideo(id) {
+      state.youtubeVideos = state.youtubeVideos.filter(x => x.id !== id);
+      saveState(); renderMain(); showToast('Video deleted');
+    }
+
+    // =====================================================================
+    // 9. CALENDAR & ALERTS
+    // =====================================================================
+    function requestBrowserNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Browser notifications are not supported here.', 'warn');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          state.browserAlerts = true;
+          saveState();
+          showToast('Deadline alerts enabled!');
+          new Notification('2027 Hub Alerts Active', { body: 'You will get reminders for your deadlines.' });
+        } else {
+          showToast('Notifications blocked in browser settings.', 'warn');
+        }
+      });
+    }
+
+    function renderCalendar() {
+      const deadlines = getAllDeadlines();
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Synced YouTube, DSA &amp; Custom Dates</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Calendar &amp; Alerts</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="requestBrowserNotifications()" class="px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">🔔 Enable Alerts</button>
+            <button onclick="openAddEventModal()" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 text-xs font-extrabold">+ Add Event</button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${deadlines.length === 0 ? `<p class="text-xs text-zinc-400 text-center py-8">No events or deadlines yet.</p>` :
+            deadlines.map(item => `
+              <div class="bg-white/90 dark:bg-zinc-900/90 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 border-l-4 ${item.category==='YouTube'?'border-l-red-500':item.category==='DSA'?'border-l-indigo-500':'border-l-amber-400'} flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(item.title)}</p>
+                  <p class="text-xs text-zinc-400">${escapeHtml(item.category)}${item.stage ? ' • ' + item.stage : ''}</p>
+                </div>
+                <span class="text-xs font-extrabold px-3 py-1 rounded-xl bg-zinc-800 text-zinc-200 shrink-0">${item.date}</span>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>`;
+    }
+
+    function openAddEventModal() {
+      openModal(`
+        <div class="p-6 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-white">Add Calendar Event</h3><button onclick="closeModal()" class="text-zinc-400">✕</button></div>
+          <input id="evTitle" placeholder="Event title (e.g. Internal Exam, Hackathon)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="evDate" type="date" class="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+            <select id="evCat" class="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white">
+              <option value="College">College</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Career">Career</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300">Cancel</button>
+            <button onclick="saveNewEvent()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-zinc-950">Save Event</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewEvent() {
+      const title = document.getElementById('evTitle').value.trim();
+      const date = document.getElementById('evDate').value;
+      if (!title || !date) return;
+      state.customEvents.push({ id: 'ev-' + Date.now(), title, date, category: document.getElementById('evCat').value, alert: true });
+      saveState(); closeModal(); renderMain(); showToast('Event added!');
+    }
+
+    // =====================================================================
+    // 10. VISION BOARD
+    // =====================================================================
+    function renderVision() {
+      const cards = state.visionCards || [];
+      return `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-pink-400">2027 North Star</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Vision Board</h2>
+          </div>
+          <button onclick="openAddVisionModal()" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-violet-500 text-white text-xs font-bold shadow-md">+ Add Vision Card</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${cards.map(c => `
+            <div class="relative overflow-hidden rounded-3xl p-6 text-white bg-gradient-to-br ${c.gradient || 'from-violet-600 to-cyan-500'} shadow-lg min-h-[160px] flex flex-col justify-between">
+              ${c.imgUrl ? `<img src="${escapeHtml(c.imgUrl)}" class="absolute inset-0 w-full h-full object-cover opacity-35" />` : ''}
+              <div class="relative z-10 flex items-start justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/30 backdrop-blur">${escapeHtml(c.category || 'Vision')}</span>
+                <button onclick="deleteVisionCard('${c.id}')" class="w-6 h-6 rounded-full bg-black/30 hover:bg-black/50 text-xs flex items-center justify-center">✕</button>
+              </div>
+              <div class="relative z-10 mt-6">
+                <h3 class="text-xl font-extrabold leading-tight">${escapeHtml(c.title)}</h3>
+                <p class="text-xs text-white/90 mt-1">${escapeHtml(c.caption || '')}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    function openAddVisionModal() {
+      openModal(`
+        <div class="p-6 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-white">Add Vision Card</h3><button onclick="closeModal()" class="text-zinc-400">✕</button></div>
+          <input id="visTitle" placeholder="Goal / Vision title" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+          <input id="visCat" placeholder="Category (e.g. Career, Health)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+          <textarea id="visCap" rows="2" placeholder="Why this matters to you..." class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"></textarea>
+          <input id="visImg" placeholder="Optional image URL" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300">Cancel</button>
+            <button onclick="saveNewVisionCard()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pink-500 text-white">Save Card</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewVisionCard() {
+      const title = document.getElementById('visTitle').value.trim();
+      if (!title) return;
+      state.visionCards.push({
+        id: 'v-' + Date.now(),
+        title,
+        category: document.getElementById('visCat').value.trim() || 'Vision 2027',
+        caption: document.getElementById('visCap').value.trim(),
+        imgUrl: document.getElementById('visImg').value.trim(),
+        gradient: 'from-violet-600 via-fuchsia-500 to-cyan-500'
+      });
+      saveState(); closeModal(); renderMain(); showToast('Vision card added!');
+    }
+
+    function deleteVisionCard(id) {
+      state.visionCards = state.visionCards.filter(x => x.id !== id);
+      saveState(); renderMain(); showToast('Vision card removed');
+    }
+
+    // =====================================================================
+    // 11. SETTINGS / JSON EXPORT & IMPORT
+    // =====================================================================
+    function openSettingsModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Backup &amp; Settings</h3>
+            <button onclick="closeModal()" class="text-slate-400">✕</button>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 space-y-2">
+            <p class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Move Data Between Phone &amp; Laptop</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400">All months, DSA progress, YouTube plans, and Vision Board are saved offline in your browser.</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="exportJSON()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-xs font-bold shadow-sm">⬇ Export JSON Backup</button>
+              <label class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold cursor-pointer">
+                ⬆ Import JSON
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-slate-800/60 border border-amber-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+            <p class="font-bold mb-1">📱 Install as App</p>
+            <p><strong>Android Chrome:</strong> Tap ⋮ → <em>Add to Home screen</em>.<br/><strong>iPhone Safari:</strong> Tap Share → <em>Add to Home Screen</em>.<br/><strong>Laptop Chrome/Edge:</strong> Bookmark or click the install icon in the address bar.</p>
+          </div>
+        </div>
+      `);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027-hub-backup-${state.activeMonthId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.months) {
+            state = { ...buildDefaultState(), ...parsed };
+            saveState(); closeModal(); renderAll();
+            showToast('Backup restored successfully!');
+          } else { showToast('Invalid backup file.', 'error'); }
+        } catch (err) { showToast('Could not read JSON file.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    // =====================================================================
+    // 12. RENDER ORCHESTRATOR
+    // =====================================================================
+    function renderMain() {
+      const main = document.getElementById('appMain');
+      destroyCharts();
+      if (moneyChartInstance) { moneyChartInstance.destroy(); moneyChartInstance = null; }
+      switch (state.activeTab) {
+        case 'dashboard': main.innerHTML = renderDashboard(); renderDashboardCharts(); break;
+        case 'todo': main.innerHTML = renderTodo(); break;
+        case 'tracker': main.innerHTML = renderTracker(); break;
+        case 'money': main.innerHTML = renderMoney(); renderMoneyChart(); break;
+        case 'journal': main.innerHTML = renderJournal(); setTimeout(initDoodleCanvas, 20); break;
+        case 'dsa': main.innerHTML = renderDSA(); break;
+        case 'youtube': main.innerHTML = renderYouTube(); break;
+        case 'calendar': main.innerHTML = renderCalendar(); break;
+        case 'vision': main.innerHTML = renderVision(); break;
+        default: main.innerHTML = renderDashboard(); renderDashboardCharts();
+      }
+    }
+
+    function renderAll() {
+      renderMonthSwitcher();
+      renderNav();
+      renderMain();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
